@@ -106,6 +106,7 @@ test("keyboard changes the base, and escape returns focus without changing it", 
 
 test("copy distinguishes raw digits, grouped digits, a shareable URL and permission failure", async ({
   page,
+  baseURL,
 }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -117,7 +118,11 @@ test("copy distinguishes raw digits, grouped digits, a shareable URL and permiss
       },
     });
   });
-  await page.goto("/conversiones?from=decimal&to=hexadecimal&input=-276&signed=1");
+  const calculation = new URL(
+    "/conversiones?from=decimal&to=hexadecimal&input=-276&signed=1",
+    baseURL,
+  );
+  await page.goto(calculation.href);
   const { input, output, copy } = converter(page);
   await expect(output).toHaveText("FE EC");
   await copy.click();
@@ -126,7 +131,7 @@ test("copy distinguishes raw digits, grouped digits, a shareable URL and permiss
   await page.getByRole("menuitem", { name: "Copiar con agrupación" }).click();
   await expect.poll(() => page.evaluate(() => window.copied)).toBe("FE EC");
   await page.getByRole("button", { name: "Copiar enlace" }).click();
-  await expect.poll(() => page.evaluate(() => window.copied)).toMatch(/^http:/);
+  await expect.poll(() => page.evaluate(() => window.copied)).toBe(calculation.href);
   const link = await page.evaluate(() => window.copied);
   await page.goto(link);
   await expect(input).toHaveValue("-276");

@@ -58,6 +58,8 @@ bunx playwright install chromium firefox webkit
 bun run test:e2e
 ```
 
+To test the public site, run `BINARYX_LIVE=1 bun run test:e2e`. This uses `https://binaryx-web.vercel.app` and skips the local server. The tests use sample inputs and intercept clipboard and sharing calls.
+
 ### Site URLs
 
 For a custom domain, set `NEXT_PUBLIC_SITE_URL=https://binaryx.example.org` in `apps/web/.env.local` before building, replacing the example domain with yours. [The URL resolver](apps/web/src/lib/seo.ts) uses only the HTTPS origin for canonical links, social metadata and the sitemap. Missing or rejected values, including localhost, IP addresses and `*.vercel.app` previews, fall back to `https://binaryx-web.vercel.app`. Copied calculation links use the browser's current origin.
