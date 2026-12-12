@@ -15,12 +15,19 @@
 
 ## Entorno de desarrollo
 
-- Requisitos: Node.js ≥ 18 (o Bun ≥ 1.1), Git.
-- Clonar: `git clone https://github.com/ApocalixDeLuque/binaryx && cd binaryx`
-- Instalar: `npm ci` (o `bun install`)
-- Compilar: `npm run build` (o `bun run build`)
-- Probar: `npm test` (o `bun test`)
-- Lint/formato: `npm run lint && npm run format`
+Usa Node.js 24, Bun 1.3.12 y Git. Ejecuta las pruebas desde la raíz del repositorio.
+
+```sh
+git clone https://github.com/ApocalixDeLuque/binaryx
+cd binaryx
+bun install --frozen-lockfile
+bun run lint
+bun run check-types
+bun run test
+bun run build
+bunx playwright install chromium firefox webkit
+bun run test:e2e
+```
 
 Documenta pasos extra (variables de entorno, configuración local) en el README.
 

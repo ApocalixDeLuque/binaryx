@@ -21,6 +21,8 @@ export {
 
 // Calculation helpers
 export {
+  MAX_CONVERSION_BITS,
+  MAX_CONVERSION_DIGITS,
   calculateMinBits,
   getBaseName,
   getBaseNumber,

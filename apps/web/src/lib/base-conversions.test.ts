@@ -174,13 +174,7 @@ describe("Base Conversion Tests", () => {
 
   describe("Main convertBetweenBases function", () => {
     it("should convert decimal to binary", () => {
-      const result = convertBetweenBases(
-        "42",
-        "decimal",
-        "binary",
-        undefined,
-        false
-      ); // Disable grouping
+      const result = convertBetweenBases("42", "decimal", "binary", undefined, false); // Disable grouping
       expect(result.output).toBe("00101010"); // 8-bit minimum with padding
       expect(result.inputBase).toBe("decimal");
       expect(result.outputBase).toBe("binary");
@@ -196,13 +190,7 @@ describe("Base Conversion Tests", () => {
     it("should respect explicit decimal to binary conversion for binary-looking input", () => {
       // When explicitly set to decimal->binary, "1000" should be treated as decimal 1000
       // NOT as binary 1000 (which would be decimal 8)
-      const result = convertBetweenBases(
-        "1000",
-        "decimal",
-        "binary",
-        undefined,
-        false
-      ); // Disable grouping
+      const result = convertBetweenBases("1000", "decimal", "binary", undefined, false); // Disable grouping
       expect(result.input).toBe("1000");
       expect(result.inputBase).toBe("decimal");
       expect(result.outputBase).toBe("binary");

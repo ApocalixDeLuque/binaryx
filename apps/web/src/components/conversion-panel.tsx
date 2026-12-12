@@ -1,287 +1,303 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
-import { Calculator } from "lucide-react";
-
-// Import sidebar components
-import { BaseSelection } from "@/components/sidebar";
-
-// Import input/results component
-import { InputResultsPanel } from "@/components/input-results-panel";
-
-// Import results panel component
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalculatorHelp, CalculatorIntro, LessonLink } from "@/components/calculator-help";
+import { CalculatorWithQuery } from "@/components/calculator-with-query";
+import { CopyLink } from "@/components/conversion-copy";
 import { ConversionResultsPanel } from "@/components/conversion-results-panel";
-
-// Import types and utilities
-import type { BaseType, ConversionResult } from "@/lib/base-conversions";
 import {
-  convertBetweenBases,
-  getBaseName,
-  cleanFormattedValue,
-} from "@/lib/base-conversions";
-import type { FormatConfig, RoundingMode } from "@/lib/types";
+  answer,
+  calculateConversion,
+  conversionQuery,
+  defaultConversion,
+  examples,
+  swapConversion,
+  type ConversionState,
+} from "@/components/conversion-state";
+import { conversionSuffix, readConversionUrl } from "@/components/conversion-url";
+import { InputResultsPanel } from "@/components/input-results-panel";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { getBaseName, type BaseType } from "@/lib/base-conversions";
 
-/**
- * Main conversion panel component with organized layout
- * Layout structure:
- * 1 | 5
- * 2 | 6
- * 3
- * 4
- *
- * Where:
- * 1 = Base Selection, 2 = Configuration, 3 = Examples, 4 = Export/Share
- * 5 = Input/Convert section, 6 = Results section
- */
-export function ConversionPanel() {
+interface ConversionPanelProps {
+  initialFrom?: BaseType;
+  initialTo?: BaseType;
+  initialInput?: string;
+}
+
+function evaluate(state: ConversionState) {
+  const calculation = calculateConversion(state);
+  const { result } = calculation;
+  const signed = Boolean(state.signed && result?.canUseTwosComplement);
+  const canChooseWidth =
+    state.from === "decimal" &&
+    state.to === "binary" &&
+    !state.input.includes(".") &&
+    (signed || (result ? !result.isNegative : !state.input.trim().startsWith("-")));
+  const normalized = { ...state, signed, bits: canChooseWidth ? state.bits : undefined };
+  return {
+    state: normalized,
+    ...(normalized.bits === state.bits ? calculation : calculateConversion(normalized)),
+    canChooseWidth,
+  };
+}
+
+function useConversion(defaults: ConversionState, query: string) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [view, setView] = useState(() =>
+    evaluate(readConversionUrl({ search: query, hash: "" }, defaults)),
+  );
+  const location = useRef<string | undefined>(undefined);
+  const timer = useRef<number | undefined>(undefined);
+  const pending = useRef<ConversionState | undefined>(undefined);
 
-  // Initialize state from URL parameters
-  const getInitialFromBase = (): BaseType => {
-    const from = searchParams.get("from");
-    const validBases: BaseType[] = [
-      "binary",
-      "decimal",
-      "octal",
-      "hexadecimal",
-    ];
-    return validBases.includes(from as BaseType)
-      ? (from as BaseType)
-      : "decimal";
-  };
+  const read = useCallback(() => {
+    if (location.current === window.location.href) return;
+    window.clearTimeout(timer.current);
+    pending.current = undefined;
+    location.current = window.location.href;
+    setView(evaluate(readConversionUrl(window.location, defaults)));
+  }, [defaults]);
 
-  const getInitialToBase = (): BaseType => {
-    const to = searchParams.get("to");
-    const validBases: BaseType[] = [
-      "binary",
-      "decimal",
-      "octal",
-      "hexadecimal",
-    ];
-    return validBases.includes(to as BaseType) ? (to as BaseType) : "binary";
-  };
-
-  const getInitialInput = (): string => {
-    return searchParams.get("input") || "";
-  };
-
-  // Core state
-  const [input, setInput] = useState(getInitialInput());
-  const [fromBase, setFromBase] = useState<BaseType>(getInitialFromBase());
-  const [toBase, setToBase] = useState<BaseType>(getInitialToBase());
-  const [result, setResult] = useState<ConversionResult | null>(null);
-  const [error, setError] = useState<string>("");
-
-  // Configuration state
-  const [roundingMode, setRoundingMode] = useState<RoundingMode>("nearest");
-  const [showVerification, setShowVerification] = useState<boolean>(true);
-  const [showFlags, setShowFlags] = useState<boolean>(true);
-  const [useDigitGrouping, setUseDigitGrouping] = useState<boolean>(true);
-  const [showSignedTwosComplement, setShowSignedTwosComplement] =
-    useState<boolean>(true);
-
-  // UI state
-  const [manualNegativeWarning, setManualNegativeWarning] =
-    useState<string>("");
-
-  /**
-   * Handles the conversion process
-   */
-  const handleConvert = useCallback(() => {
-    if (!input.trim()) {
-      setError("Por favor ingresa un número");
-      setResult(null);
-      return;
-    }
-
-    try {
-      const conversionResult = convertBetweenBases(
-        input,
-        fromBase,
-        toBase,
-        undefined,
-        useDigitGrouping
-      );
-
-      setResult(conversionResult);
-      setError("");
-
-      // Check for manual negative sign in binary input
-      const hasManualNegative =
-        fromBase === "binary" &&
-        toBase === "decimal" &&
-        input.trim().startsWith("-");
-
-      if (hasManualNegative) {
-        setManualNegativeWarning(
-          "La entrada ya tiene signo negativo explícito. Se interpretará como binario sin signo y los cálculos de complemento a dos no se aplicarán."
-        );
-      } else {
-        setManualNegativeWarning("");
+  const write = useCallback(
+    (state: ConversionState, push = false) => {
+      const { pathname, search, hash } = window.location;
+      const suffix = conversionSuffix(state, defaults, hash);
+      if (search + hash !== suffix) {
+        const url = pathname + suffix;
+        if (push) window.history.pushState(null, "", url);
+        else window.history.replaceState(null, "", url);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error desconocido");
-      setResult(null);
-      setManualNegativeWarning("");
-    }
-  }, [input, fromBase, toBase, useDigitGrouping]);
-
-  /**
-   * Auto-convert when input or bases change
-   */
-  useEffect(() => {
-    if (input.trim()) {
-      handleConvert();
-    } else {
-      setResult(null);
-      setError("");
-    }
-  }, [handleConvert]);
-
-  /**
-   * Update URL parameters
-   */
-  const updateUrl = useCallback(
-    (newFromBase?: BaseType, newToBase?: BaseType, newInput?: string) => {
-      const params = new URLSearchParams();
-      const currentFromBase = newFromBase || fromBase;
-      const currentToBase = newToBase || toBase;
-      const currentInput = newInput !== undefined ? newInput : input;
-
-      // Always include from and to parameters for clarity and consistency
-      params.set("from", currentFromBase);
-      params.set("to", currentToBase);
-      if (currentInput.trim()) {
-        params.set("input", currentInput.trim());
-      }
-
-      const query = params.toString();
-      const url = query ? `/conversiones?${query}` : "/conversiones";
-      router.replace(url as any, { scroll: false });
+      location.current = window.location.href;
     },
-    [fromBase, toBase, input, router]
+    [defaults],
   );
 
-  /**
-   * Handle base swapping
-   */
-  const handleSwapBases = () => {
-    const temp = fromBase;
-    setFromBase(toBase);
-    setToBase(temp);
-    setResult(null);
-    setError("");
-    updateUrl(toBase, fromBase);
-  };
+  const flush = useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (pending.current && location.current === window.location.href) write(pending.current);
+    pending.current = undefined;
+  }, [write]);
 
-  /**
-   * Handle clearing all inputs
-   */
-  const handleClearAll = () => {
-    setInput("");
-    setFromBase("decimal");
-    setToBase("binary");
-    setResult(null);
-    setError("");
-  };
+  // Hydrate the server markup first, then restore fragment input before the first client paint.
+  useLayoutEffect(read, [read, query]);
 
-  /**
-   * Handle copying result to clipboard
-   */
-  const handleCopyResult = () => {
-    if (result) {
-      navigator.clipboard.writeText(cleanFormattedValue(result.output));
+  useEffect(() => {
+    window.addEventListener("popstate", read);
+    window.addEventListener("hashchange", read);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener("popstate", read);
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [read, flush]);
+
+  function change(state: ConversionState, mode: "edit" | "push" | "replace" = "replace") {
+    const next = evaluate(state);
+    if (mode === "push") flush();
+    if (
+      window.location.pathname.startsWith("/conversiones/") &&
+      (state.from !== defaults.from || state.to !== defaults.to)
+    ) {
+      router.push(`/conversiones?${conversionSuffix(next.state).slice(1)}`, { scroll: false });
+      return;
     }
-  };
+    setView(next);
+    window.clearTimeout(timer.current);
+    pending.current = undefined;
+    if (mode === "edit" && state.input) {
+      pending.current = next.state;
+      timer.current = window.setTimeout(flush, 300);
+    } else {
+      write(next.state, mode === "push");
+    }
+  }
+
+  return { ...view, change, flush };
+}
+
+function WidthField({ bits, onChange }: { bits?: number; onChange: (bits?: number) => void }) {
+  const id = useId();
+  const widths = [8, 16, 32, 64, 128];
+  if (bits && !widths.includes(bits)) widths.push(bits);
+  return (
+    <div className="flex items-center gap-2">
+      <Label htmlFor={id}>Ancho</Label>
+      <Select
+        name="bits"
+        value={String(bits ?? "auto")}
+        onValueChange={(value) => onChange(value === "auto" ? undefined : Number(value))}
+      >
+        <SelectTrigger id={id} className="min-w-28 px-2 shadow-none">
+          <SelectValue>{bits ? `${bits} bits` : "Automático"}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="auto" className="min-h-11">
+            Automático
+          </SelectItem>
+          {widths.map((width) => (
+            <SelectItem key={width} value={String(width)} className="min-h-11">
+              {width} bits
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+const groupingHelp = {
+  binary: "Los espacios separan grupos de cuatro bits.",
+  decimal: "Las comas separan los millares y el punto marca la parte decimal.",
+  octal: "Los espacios separan grupos de tres cifras octales.",
+  hexadecimal: "Los espacios separan pares de cifras hexadecimales.",
+} satisfies Record<BaseType, string>;
+
+function ConversionIntro({ from, hasResult }: { from: BaseType; hasResult: boolean }) {
+  const source = getBaseName(from).toLowerCase();
+  const hint = hasResult
+    ? `Cambia una cifra en ${source} y compara los pasos.`
+    : `Prueba con ${examples[from][0]} en ${source} o elige otro ejemplo.`;
+  return (
+    <CalculatorIntro hint={hint}>
+      <CalculatorHelp title="¿Qué es una base?">
+        <p>
+          La base indica cuántos símbolos puedes usar. En decimal hay diez, del 0 al 9. En binario
+          solo hay dos, 0 y 1. Cada cifra binaria se llama <strong>bit</strong>.
+        </p>
+        <p>
+          En octal usas las cifras del 0 al 7. En hexadecimal usas del 0 al 9 y las letras A a F
+          para los valores del 10 al 15.
+        </p>
+        <p>El subíndice indica la base. Por ejemplo, 10₂ vale 2 en decimal.</p>
+        <LessonLink href="/aprender/bases">Cómo contar en cada base</LessonLink>
+      </CalculatorHelp>
+    </CalculatorIntro>
+  );
+}
+
+export function ConversionPanel({
+  initialFrom,
+  initialTo,
+  initialInput,
+}: ConversionPanelProps = {}) {
+  const defaults = useMemo(
+    () => defaultConversion(initialFrom, initialTo, initialInput),
+    [initialFrom, initialTo, initialInput],
+  );
+  return (
+    <CalculatorWithQuery key={conversionQuery(defaults)}>
+      {(params) => <Workspace defaults={defaults} query={params.toString()} />}
+    </CalculatorWithQuery>
+  );
+}
+
+function Workspace({ defaults, query }: { defaults: ConversionState; query: string }) {
+  const { state, result, error, canChooseWidth, change, flush } = useConversion(defaults, query);
+  const { from, to, input, grouped, signed, bits } = state;
+  const groupingId = useId();
+  const signedId = useId();
+  const sharePath = "/conversiones" + conversionSuffix(state);
+  const explicitMinus =
+    input.trim().startsWith("-") &&
+    to === "decimal" &&
+    (from === "binary" || from === "hexadecimal");
+
+  function chooseBases(from: BaseType, to: BaseType) {
+    change({ ...defaultConversion(from, to, input), grouped }, "push");
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto max-w-7xl px-4 py-6">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          {/* Sidebar - Components 1-4 */}
-          <div className="xl:col-span-1 space-y-4">
-            {/* Component 1: Base Selection */}
-            <BaseSelection
-              fromBase={fromBase}
-              toBase={toBase}
-              onFromBaseChange={(base) => {
-                setFromBase(base);
-                updateUrl(base);
-              }}
-              onToBaseChange={(base) => {
-                setToBase(base);
-                updateUrl(undefined, base);
-              }}
-              onSwapBases={handleSwapBases}
+    <div className="min-w-0">
+      <ConversionIntro from={from} hasResult={Boolean(result)} />
+      <section aria-label="Conversor de bases" className="rounded-xl border bg-card">
+        <InputResultsPanel
+          input={input}
+          fromBase={from}
+          toBase={to}
+          grouped={grouped}
+          signed={signed}
+          result={result}
+          error={error}
+          manualNegativeWarning={
+            explicitMinus && result
+              ? "El signo menos ya indica un valor negativo. No se aplica el complemento a dos."
+              : ""
+          }
+          onInputChange={(input) => change({ ...state, input }, "edit")}
+          onExample={(input) => change({ ...state, input, signed: false }, "push")}
+          onConvert={flush}
+          onCopyResult={() => navigator.clipboard.writeText(result ? answer(result, signed) : "")}
+          onClearAll={() => change({ ...defaults, input: "" })}
+          onFromBaseChange={(base) => chooseBases(base, to)}
+          onToBaseChange={(base) => chooseBases(from, base)}
+          onSwapBases={() => change(swapConversion(state, result), "push")}
+        />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-b-xl border-t bg-muted/50 px-4 py-2 sm:gap-x-5 sm:px-5">
+          <Label htmlFor={groupingId} className="min-h-11 cursor-pointer">
+            <Switch
+              id={groupingId}
+              checked={grouped}
+              onCheckedChange={(grouped) => change({ ...state, grouped })}
             />
-
-            {/* Component 2: Configuration Panel */}
-            {/* <ConfigurationPanel
-              roundingMode={roundingMode}
-              onRoundingModeChange={setRoundingMode}
-              showFlags={showFlags}
-              onShowFlagsChange={setShowFlags}
-              showVerification={showVerification}
-              onShowVerificationChange={setShowVerification}
-              useDigitGrouping={useDigitGrouping}
-              onUseDigitGroupingChange={setUseDigitGrouping}
-              showSignedTwosComplement={showSignedTwosComplement}
-              onShowSignedTwosComplementChange={setShowSignedTwosComplement}
-            /> */}
-
-            {/* Component 3: Examples (placeholder for now) */}
-            {/* <ExamplesPanel /> */}
-
-            {/* Component 4: Export/Share (placeholder for now) */}
-            {/* <ExportPanel /> */}
-          </div>
-
-          {/* Main Content - Components 5-6 */}
-          <div className="xl:col-span-2 space-y-4">
-            {/* Component 5: Input and Results Panel */}
-            <InputResultsPanel
-              input={input}
-              onInputChange={(value) => {
-                setInput(value);
-                updateUrl(undefined, undefined, value);
-              }}
-              fromBase={fromBase}
-              toBase={toBase}
-              result={result}
-              error={error}
-              manualNegativeWarning={manualNegativeWarning}
-              onConvert={handleConvert}
-              onCopyResult={handleCopyResult}
-              onClearAll={handleClearAll}
-            />
-
-            {/* Component 6: Results Section */}
-            {result ? (
-              <ConversionResultsPanel
-                result={result}
-                showFlags={true}
-                showSignedTwosComplement={true}
+            Agrupar dígitos
+          </Label>
+          {result?.canUseTwosComplement && (
+            <Label htmlFor={signedId} className="min-h-11 cursor-pointer">
+              <Switch
+                id={signedId}
+                checked={signed}
+                onCheckedChange={(signed) => change({ ...state, signed })}
               />
-            ) : (
-              <Card>
-                <CardContent className="p-12 text-center">
-                  <Calculator className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-                  <h3 className="text-lg font-medium mb-2">
-                    Listo para convertir
-                  </h3>
-                  <p className="text-muted-foreground">
-                    Selecciona las bases, ingresa un número y haz clic en
-                    "Convertir" para ver los resultados.
-                  </p>
-                </CardContent>
-              </Card>
+              Complemento a dos (C2)
+            </Label>
+          )}
+          {canChooseWidth && (
+            <WidthField bits={bits} onChange={(bits) => change({ ...state, bits })} />
+          )}
+          <CalculatorHelp title="¿Cómo se lee?">
+            <p>
+              <strong>Agrupar dígitos</strong> solo cambia la presentación. {groupingHelp[to]}
+            </p>
+            {canChooseWidth && (
+              <p>
+                El <strong>ancho</strong> es la cantidad de bits. Automático usa al menos 8 bits y
+                añade más si hacen falta. Para ampliar el ancho, completa a la izquierda con
+                {signed ? " unos si el número es negativo en C2." : " ceros en números sin signo."}
+              </p>
             )}
-          </div>
+            {input.includes(".") ? (
+              <LessonLink href="/aprender/fracciones">Cifras después del punto</LessonLink>
+            ) : (from === "decimal" || to === "decimal") && from !== "octal" && to !== "octal" ? (
+              <>
+                <p>
+                  El <strong>complemento a dos (C2 o A2)</strong> permite representar negativos. En
+                  8 bits, el rango va de −128 a 127. Por ejemplo, 1111 1111 vale 255 sin signo y −1
+                  en C2.
+                  {!result?.canUseTwosComplement &&
+                    ` Prueba con ${from === "decimal" ? "-13" : from === "binary" ? "11111111" : "FF"} para ver la opción C2.`}
+                </p>
+                <LessonLink href="/aprender/numeros-con-signo">Números con signo</LessonLink>
+              </>
+            ) : (
+              <LessonLink href="/aprender/octal-y-hexadecimal">Grupos de bits y cifras</LessonLink>
+            )}
+          </CalculatorHelp>
+          <CopyLink key={sharePath} path={sharePath} disabled={!result} />
         </div>
-      </div>
+      </section>
+      {result && <ConversionResultsPanel result={result} signed={signed} grouped={grouped} />}
     </div>
   );
 }

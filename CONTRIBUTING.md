@@ -15,12 +15,19 @@ Thanks for wanting to help! We welcome bug reports, feature requests, documentat
 
 ## Development setup
 
-- Prerequisites: Node.js ≥ 18 (or Bun ≥ 1.1), Git.
-- Clone: `git clone https://github.com/ApocalixDeLuque/binaryx && cd binaryx`
-- Install: `npm ci` (or `bun install`)
-- Build: `npm run build` (or `bun run build`)
-- Test: `npm test` (or `bun test`)
-- Lint/format: `npm run lint && npm run format`
+Use Node.js 24, Bun 1.3.12 and Git. Run the checks from the repository root.
+
+```sh
+git clone https://github.com/ApocalixDeLuque/binaryx
+cd binaryx
+bun install --frozen-lockfile
+bun run lint
+bun run check-types
+bun run test
+bun run build
+bunx playwright install chromium firefox webkit
+bun run test:e2e
+```
 
 Document any extra steps (env vars, local config) in the README.
 

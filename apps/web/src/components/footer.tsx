@@ -1,118 +1,42 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Bug, Github, Sparkles, Star, type LucideIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+const repository = "https://github.com/ApocalixDeLuque/binaryx";
+const revision = process.env.VERCEL_GIT_COMMIT_SHA;
+const source = revision ? `${repository}/tree/${revision}` : repository;
 
-const primaryActions = [
-  {
-    label: "Reportar un bug",
-    href: "https://github.com/ApocalixDeLuque/binaryx/issues/new?labels=bug&title=%5BBug%5D%3A%20Describe%20el%20problema%20&body=Describe%20los%20pasos%20para%20reproducirlo%2C%20el%20comportamiento%20esperado%20y%20cualquier%20dato%20adicional%20relevante.",
-    icon: Bug,
-    variant: "outline" as const,
-  },
-  {
-    label: "Sugerir mejora",
-    href: "https://github.com/ApocalixDeLuque/binaryx/issues/new?template=feature_request.yml",
-    icon: Sparkles,
-    variant: "outline" as const,
-  },
-  {
-    label: "Dar estrella en GitHub",
-    href: "https://github.com/ApocalixDeLuque/binaryx/stargazers",
-    icon: Star,
-    variant: "secondary" as const,
-  },
-  {
-    label: "Abrir repositorio",
-    href: "https://github.com/ApocalixDeLuque/binaryx",
-    icon: Github,
-    variant: "ghost" as const,
-  },
-] satisfies Array<{
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  variant: "outline" | "secondary" | "ghost";
-}>;
-
-const secondaryLinks = [
-  {
-    label: "Documentación",
-    href: "https://github.com/ApocalixDeLuque/binaryx#readme",
-  },
-  {
-    label: "Guía de contribución",
-    href: "https://github.com/ApocalixDeLuque/binaryx/blob/main/CONTRIBUTING.md",
-  },
-  {
-    label: "Licencia",
-    href: "https://github.com/ApocalixDeLuque/binaryx/blob/main/LICENSE",
-  },
-  {
-    label: "Historial de cambios",
-    href: "https://github.com/ApocalixDeLuque/binaryx/releases",
-  },
-] satisfies Array<{
-  label: string;
-  href: string;
-}>;
+const links = [
+  { label: "Código fuente", href: source },
+  { label: "Licencia AGPL-3.0", href: `${repository}/blob/main/LICENSE` },
+  { label: "Documentación", href: `${repository}/blob/main/README.es.md` },
+  { label: "Cómo contribuir", href: `${repository}/blob/main/CONTRIBUYENDO.md` },
+  { label: "Reportar un error", href: `${repository}/issues/new?template=bug_report.yml` },
+  { label: "Sugerir una mejora", href: `${repository}/issues/new?template=feature_request.yml` },
+];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6 md:py-8">
-        <div className="flex flex-col items-center gap-6 text-center md:flex-row md:items-center md:justify-between md:text-left">
-          <div className="flex flex-col items-center gap-3 md:flex-row md:items-center">
-            <div className="relative h-8 w-8 shrink-0">
-              <Image
-                src="/favicon/binaryx.png"
-                alt="Logo de binaryx"
-                fill
-                sizes="32px"
-                className="object-contain dark:invert"
-              />
-            </div>
-            <div className="text-sm">
-              <p className="font-semibold tracking-tight">binaryx</p>
-              <p className="text-muted-foreground">
-                Herramientas abiertas para conversiones y operaciones binarias.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid w-full gap-2 sm:grid-cols-2 md:w-auto md:flex md:flex-wrap md:justify-end md:gap-2">
-            {primaryActions.map(({ label, href, icon: Icon, variant }) => (
-              <Button key={label} asChild variant={variant} size="sm" className="w-full md:w-auto">
-                <Link href={href as any} target="_blank" rel="noreferrer">
-                  <Icon className="size-4" aria-hidden="true" />
-                  {label}
-                </Link>
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-col items-center gap-4 border-t border-border/60 pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p className="text-center md:text-left">
-            © {year} binaryx. Creado por la comunidad open source.
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 md:justify-end">
-            {secondaryLinks.map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href as any}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
+    <footer className="@container border-t bg-muted">
+      <div className="bx-frame flex flex-col gap-3 py-6 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between @min-[48rem]:gap-8 @min-[48rem]:py-8">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 w-fit items-center text-xl font-semibold tracking-tight"
+        >
+          binaryx
+        </Link>
+        <nav
+          aria-label="Proyecto en GitHub"
+          className="grid grid-cols-1 @min-[19rem]:grid-cols-2 gap-x-3 text-sm @min-[40rem]:grid-cols-3 @min-[40rem]:gap-x-8 @min-[64rem]:flex @min-[64rem]:flex-wrap @min-[64rem]:justify-end @min-[64rem]:gap-x-6"
+        >
+          {links.map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              className="inline-flex min-h-11 w-fit items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   );

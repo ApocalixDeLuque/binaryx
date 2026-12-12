@@ -1,339 +1,117 @@
-<!-- prettier-ignore-start -->
-<p align="center">
-  <img src="apps/web/public/favicon/binaryx.png" alt="binaryx logo" width="96" height="96">
-</p>
+# Binaryx
 
-<h1 align="center">binaryx — Base conversion & binary math</h1>
+Open [Binaryx](https://binaryx-web.vercel.app/) · [Find a tool](https://binaryx-web.vercel.app/herramientas) · [Start with bits](https://binaryx-web.vercel.app/aprender/bits)
 
-<p align="center">
-  Minimal, precise, and explanatory tools for working with numbers across bases.
-  Includes step-by-step conversions, fraction support, base-aware rounding,
-  two's complement (C2) when appropriate, and endianness views.
-</p>
+[Leer en español](README.es.md)
 
-<p align="center">
-  <a href="#license"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg"></a>
-  <a href="https://github.com/ApocalixDeLuque/binaryx/issues"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg"></a>
-  <a href="#status"><img alt="Status: active" src="https://img.shields.io/badge/status-active-success.svg"></a>
-</p>
-
-<p align="center">
-  <a href="README.es.md">🇪🇸 Versión en Español</a>
-</p>
-<!-- prettier-ignore-end -->
-
-> [!NOTE]
-> **Status: active.** This project aims to grow with the community (digital logic, more operations, visualizations, etc.).
-
----
-
-## Table of Contents
-
-- [Table of Contents](#table-of-contents)
-- [Features](#features)
-- [Routes](#routes)
-- [Getting Started](#getting-started)
-  - [Requirements](#requirements)
-  - [Install](#install)
-  - [Develop](#develop)
-  - [Build \& Run](#build--run)
-  - [Tests](#tests)
-- [Model \& Architecture](#model--architecture)
-  - [Relevant Structure](#relevant-structure)
-  - [Conversion Flow](#conversion-flow)
-- [Converters \& Rules](#converters--rules)
-  - [Decimal → Binary](#decimal--binary)
-  - [Binary → Decimal](#binary--decimal)
-  - [Decimal → Octal](#decimal--octal)
-  - [Decimal → Hex](#decimal--hex)
-  - [Binary → Octal / Hex](#binary--octal--hex)
-  - [Hex ↔ Binary](#hex--binary)
-  - [Octal ↔ Binary / Decimal / Hex](#octal--binary--decimal--hex)
-- [Two’s Complement (C2)](#twos-complement-c2)
-  - [When it applies](#when-it-applies)
-  - [Minimum width in Decimal → Hex](#minimum-width-in-decimal--hex)
-  - [Signed interpretation in Hex → Decimal](#signed-interpretation-in-hex--decimal)
-  - [Endianness](#endianness)
-- [Precision \& Rounding](#precision--rounding)
-- [Code Standards](#code-standards)
-- [Contributing](#contributing)
-- [Bug Reports \& Support](#bug-reports--support)
-- [Security](#security)
-- [Source link (AGPL §13)](#source-link-agpl-13)
-- [Status](#status)
-- [License](#license)
-
----
-
-## Features
-
-- Stepwise base conversions (separate integer/fraction tables, recap & join).
-- Fraction support with fixed 20 decimal digits in decimal outputs.
-- **Base-aware rounding** (e.g., in hex round if next digit ≥ 8).
-- **Two’s complement (C2)** only when appropriate (see rules), with **minimum byte width** for negative dec→hex.
-- **Endianness** views by byte (Big/Little) for C2 representations.
-- Clean, responsive UI; **“Signed”** toggle appears only when it makes sense.
-- Modular code and BigNumber precision for large integers & fractions.
+Binaryx explains how to convert numbers between bases and how a computer adds and multiplies signed binary numbers. The interface is in Spanish. Try `11110011` in **Binario → Decimal**. The ordinary value is `243`. Turn on **Complemento a dos (C2)** and the same eight bits represent `-13`.
 
 ## Routes
 
-- `/` — Landing page with CTA and features.
-- `/conversiones` — Conversion panel with input, results, and steps.
-- `/operaciones` — Operations & visualizations (sums/subtractions, Booth for integers, fixed-point for fractional).
+| Path                     | What you can do                                                                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                      | Flip bits or edit decimal, hexadecimal or octal to explore values from 0 to 255. Open the calculation, a guide or an exercise.                                         |
+| `/herramientas`          | Find calculators, guides and lessons by name or topic. Search ignores accent marks.                                                                                    |
+| `/bases-2-36`            | Convert signed integers and fractions, including recurring digits such as `0.(3)`. Paste up to 100 lines of 512 characters and set up to 64 fractional places.         |
+| `/texto-binario`         | Convert UTF-8 or ASCII text to and from binary, hex or decimal bytes. Search all 128 ASCII codes. Up to 4,096 bytes per conversion.                                    |
+| `/operaciones-bit-a-bit` | Combine, invert, shift and rotate words of 4, 8, 16, 32 or 64 bits. Compare signed and unsigned interpretations.                                                       |
+| `/ieee-754`              | Inspect binary32 and binary64 values, bit fields, rounding and special values from a decimal, hexadecimal or binary input.                                             |
+| `/bits-y-bytes`          | Compare decimal and binary data units and estimate download time from a transfer rate.                                                                                 |
+| `/aprender`              | Make 5 with four bits. Search all 256 byte values at `/aprender#tabla`, explore the glossary or try the final challenge at `/aprender#reto`.                           |
+| `/aprender/<topic>`      | Start at `/aprender/bits` and work through 10 lessons from positional values to two’s complement, Booth multiplication, fixed point and byte order.                    |
+| `/conversiones`          | Choose two different bases, enter an integer or fraction, swap the bases and inspect the steps.                                                                        |
+| `/conversiones/<pair>`   | Edit a worked example and consult the equivalence table. There are 12 directions, including `/conversiones/decimal-a-binario` and `/conversiones/hexadecimal-a-octal`. |
+| `/operaciones`           | Set the word size, choose each operand's encoding and follow an addition or multiplication.                                                                            |
 
----
+## Learning path
 
-## Getting Started
+Start with **Aprender**. Try `13` in the decimal field on the home page, then switch off the bit worth 4. The sum goes from `8 + 4 + 1 = 13` to `8 + 1 = 9`. The [Spanish lessons](apps/web/src/lib/lessons.ts) include 18 worked tables and 30 practice questions with hints. The [final challenge](apps/web/src/components/learning-exercises.tsx) asks for five typed answers.
 
-### Requirements
+The browser keeps lesson progress locally. The final challenge keeps the current problem and answer in this tab so you can review a lesson and return. Clearing site data removes saved progress. With storage blocked you can still practise on the current page. With JavaScript disabled you can read the lessons, expand answers and view the first 16 rows of the byte table.
 
-- **Bun 1.1+** (recommended) or **Node.js 18.18+**
-- `pnpm` or `npm` if you don’t use Bun
+## Run locally
 
-### Install
+Run the commands from the [Bun workspace root](package.json) with **Bun 1.3.12**. We recommend **Node.js 24** for the full toolchain. Next.js 16.3.1 requires Node.js 20.9.0 or newer.
 
 ```bash
-bun install
-# or
-pnpm install
-```
-
-### Develop
-
-```bash
-# from repo root
+bun install --frozen-lockfile
 bun run dev:web
-# or
-cd apps/web && bun run dev
 ```
 
-Open http://localhost:3001
+Open [localhost:3001](http://localhost:3001). No API key or separate backend is required.
 
-### Build & Run
+### Checks and production build
 
 ```bash
-# build all (turborepo)
+bun run lint
+bun run check-types
+bun run test
 bun run build
-
-# run only the web app
-cd apps/web
-bun run start
 ```
 
-### Tests
+`bun run test` runs [Vitest](apps/web/vitest.config.ts) through Turborepo. Use the full command because `bun test` selects Bun's own test runner. To serve the build locally on port 3000, run `bun run --cwd apps/web start`.
 
-Vitest config lives in `apps/web/vitest.config.ts`:
+For browser tests, build first with `bun run build`, then run the following from the root. [Playwright](playwright.config.mjs) starts its own server on port 3917 and runs desktop Chromium, Firefox at tablet width and mobile WebKit.
 
 ```bash
-cd apps/web
-bunx vitest
+bunx playwright install chromium firefox webkit
+bun run test:e2e
 ```
 
----
+### Site URLs
 
-## Model & Architecture
+For a custom domain, set `NEXT_PUBLIC_SITE_URL=https://binaryx.example.org` in `apps/web/.env.local` before building, replacing the example domain with yours. [The URL resolver](apps/web/src/lib/seo.ts) uses only the HTTPS origin for canonical links, social metadata and the sitemap. Missing or rejected values, including localhost, IP addresses and `*.vercel.app` previews, fall back to `https://binaryx-web.vercel.app`. Copied calculation links use the browser's current origin.
 
-- Framework: **Next.js 15 (App Router)** + **React 19**
-- Precision: **BigNumber** (fractions & large integers)
-- UI: modular conversion components + a results orchestrator
+## Base conversions
 
-### Relevant Structure
+The largest magnitude is **`2^16384 − 1`**. The integer part can have up to 16,384 binary, 5,462 octal, 4,933 decimal or 4,096 hexadecimal digits. At the maximum octal or decimal length the value must still fit in 16,384 bits. The [conversion guide](apps/web/CONVERSIONS_GUIDE.md) explains the extra room for fractions. Use a leading `-` for negatives and a point for fractions. Decimal accepts thousands separators such as `1,234.5`. The other bases allow spaces between digits, as in `1111 0011`. Large conversions may show fewer steps while retaining the calculated result.
 
-```
-apps/web/src/app/
-  page.tsx
-  (routes)/conversiones/page.tsx
-  (routes)/operaciones/page.tsx
+- **From decimal**, divide the integer repeatedly and read the remainders in reverse. Multiply the fraction by the target base. For example, `10.625` becomes `1010.101` in binary. If the fraction continues past 20 places, the next digit rounds the magnitude up at `1` in binary, `4` in octal or `8` in hexadecimal.
+- **To decimal**, sum each digit times its positional weight. An input with a fractional part produces exactly 20 decimal places, rounding up in magnitude when the next digit is at least `5`.
+- **Between binary, octal and hexadecimal**, regroup bits directly. One octal digit uses three bits and one hexadecimal digit uses four. This preserves the value even for long fractions.
 
-apps/web/src/components/
-  conversion-results-panel.tsx   # orchestrates result views
-  input-results-panel.tsx        # input + results
-  results/<conv>/{summary,analysis,steps,final}.tsx
-  theme-switch.tsx
-  LetterGlitch.tsx
+### Two's complement
 
-apps/web/src/lib/
-  base-conversions.ts            # conversion core
-  utils/*                        # types, helpers, formatting, etc.
-```
+Nonnegative decimal integers use at least eight binary digits, so `42` becomes `00101010`. For `-13`, the ordinary result is `-1101`. C2 gives `11110011` at eight bits. The converter widens the word when necessary. For negative decimal integers in hexadecimal, C2 starts at 16 bits and doubles the width until the value fits. A negative integer below `−2^16383` uses a minus sign because C2 would need an extra bit.
 
-### Conversion Flow
+| Decimal   | Hexadecimal C2 |
+| --------- | -------------- |
+| `-20`     | `FFEC`         |
+| `-276`    | `FEEC`         |
+| `-2076`   | `F7E4`         |
+| `-9999`   | `D8F1`         |
+| `-999999` | `FFF0BDC1`     |
 
-1. Input validation by base.
-2. Conversion with pure functions (integer/fraction split when applicable).
-3. Produce a `ConversionResult` with:
-   - `magnitude` (unsigned), `output` (string), `signedResult?`, `twosComplementHex?`
-   - steps `integerSteps?` / `fractionalSteps?`
-4. UI decides whether to show “Unsigned/Signed” and endianness based on rules.
+Byte order changes how the word is laid out. For `-20`, big-endian order is `FF EC` and little-endian order is `EC FF`.
 
----
+When converting binary or hexadecimal integers to decimal, C2 is available only if the highest bit is set and there is no explicit minus. The input digits determine the width. Hexadecimal `FF` can mean `255` or `-1`, whereas `0FF` means `255` and `-FF` means `-255`. The converter excludes octal and inputs with a fractional part from C2.
 
-## Converters & Rules
+**Comprobación** converts the answer back to the original base and indicates when rounding affects the check. **Copiar** copies the ungrouped answer. The copy menu also offers grouped digits when the two forms differ. **Copiar enlace** includes the input and display settings in the URL. For very long inputs, keep the entire link, including the part after `#`. The browser reads those digits locally so the request stays small.
 
-### Decimal → Binary
+## Binary arithmetic
 
-- Integers: successive division by 2, reverse remainders.
-- Fractions: multiply by 2 storing bits; compute 20+1 bits to decide rounding (if next bit is `1`, round; carry into integer if needed).
-- Signs:
-  - Positive or negative (explicit sign): **Unsigned** view only prepends `-` to magnitude.
-  - **“Signed (C2)”** only for explicit negatives.
+Choose a signed format `I.F` with **1–32 bits total**. The integer count `I` includes the sign bit. The `F` fractional bits give a step of `2^-F`. Format `8.0` accepts integers from `-128` to `127`. Format `8.8` uses 16 bits with a step of `1/256`.
 
-### Binary → Decimal
+Choose the format first. Changing it clears both operands. Enter decimal values without thousands separators or exactly `I + F` bits without spaces or a point. In `8.0`, `10000001` means `-1` in sign and magnitude, `-126` in one's complement (A1) and `-127` in two's complement (A2). The calculator uses A2 internally.
 
-- Positional: `bit × 2^n` for integer; `bit × 2^-k` for fractions with BigNumber.
-- **“Signed (C2)”** view available when:
-  - No explicit `-` **and** the integer MSB is `1` (signed interpretation).
+- **Addition** keeps the low `I + F` bits. To subtract, add a negative operand. In `8.0`, `13 + (-5)` gives `00001000` (`8`) with carry (`C`) and no signed overflow (`V`). The sum `127 + 1` wraps to `-128` with `V` set and `C` clear. `Z` and `N` indicate whether the stored result is zero or negative.
+- **Integer multiplication** uses Booth's algorithm and keeps twice the operand width. In `8.0`, `-3 × 5` gives `1111111111110001` (`-15`).
+- **Fixed-point multiplication** first rounds each decimal input to the nearest representable value, with ties toward positive infinity. For the product, choose nearest with ties toward positive infinity, nearest with ties away from zero, truncation toward zero or rounding down toward negative infinity. A rounded product outside the format's range saturates at the nearest endpoint.
 
-### Decimal → Octal
+Try `-0.5 × 0.5` in `3.1`. The exact product `-0.25` lies halfway between two representable values. **Al más cercano** gives `0` and **Empates lejos de cero** gives `-0.5`.
 
-- Integer: divide by 8; fraction: multiply by 8 (+ base-8 rounding if next digit ≥ 4).
-- Signs: only prepend `-` in unsigned view; **no C2 in octal**.
+**Copiar** copies the decimal result. **Exportar** can copy a text summary, binary words, JSON, CSV or a link containing the operands and settings. **Compartir** uses the system share sheet when available and otherwise copies the link. **Imprimir o guardar PDF** opens the browser's print dialog, where PDF support depends on the browser and system.
 
-### Decimal → Hex
+## Code and tests
 
-- Integer: divide by 16; fraction: multiply by 16 with base-16 rounding (next digit ≥ 8).
-- Signs:
-  - Positives & fractions: **no C2**.
-  - **Negative integers**: compute **C2** with minimum **byte** width (power of 2; **min 16 bits**). C2 output is uppercase.
-- Endianness: Big/Little-endian by bytes (**display omits leading `00` rows** for clarity; actual value remains unchanged).
+The [web workspace](apps/web/package.json) uses the Next.js App Router, React 19, strict TypeScript, Tailwind CSS and Radix UI.
 
-### Binary → Octal / Hex
+- The [conversion guide](apps/web/CONVERSIONS_GUIDE.md) covers validation, the BigInt and BigNumber calculations, result fields, worked examples and tests.
+- [Binary math](apps/web/src/lib/binary-math.ts) implements the signed formats and algorithms. [Operations](apps/web/src/lib/operations.ts) parses inputs and selects the method. [Export helpers](apps/web/src/lib/operations-export.ts) serialize the calculation.
+- Keep imports at the top of each module. For a `switch` over a discriminated union or enum, include an exhaustive `never` check in the `default` branch.
 
-- Grouping: 3 bits → octal, 4 bits → hex. For fractions, group to the right.
+## Community, source and license
 
-### Hex ↔ Binary
+See the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). Use Conventional Commits. To [report a bug](https://github.com/ApocalixDeLuque/binaryx/issues), include the route, exact inputs, format, expected and actual results, and steps to reproduce. For a feature request, describe the calculation you want to do. Report vulnerabilities privately through the [security policy](SECURITY.md).
 
-- Expand/contract by nibbles (4 bits per hex digit). Trim leading/trailing zeros where appropriate.
-
-### Octal ↔ Binary / Decimal / Hex
-
-- Via 3-bit grouping (octal) or powers of 8 for decimal.
-
----
-
-## Two’s Complement (C2)
-
-### When it applies
-
-- **Never** for positives.
-- **Never** for fractions.
-- Applies in:
-  - **Decimal → Hex** when the decimal is **negative** and **integer**.
-  - **Hex → Decimal** (“Signed” mode) when there’s **no explicit `-`**, it’s **integer**, and the **MS nibble ≥ 8**.
-
-### Minimum width in Decimal → Hex
-
-- Use the **smallest byte width (power of 2)** that can represent `|N|` in C2; **min 16 bits**.
-- Examples:
-  - `-20` → `FFEC`
-  - `-276` → `FEEC`
-  - `-2076` → `F7E4`
-  - `-9999` → `D8F1`
-  - `-999999` → `FFF0BDC1`
-
-### Signed interpretation in Hex → Decimal
-
-- If MS nibble ≥ 8 (and input is integer without `-`), **Signed (C2)** does:
-  1. subtract 1
-  2. invert nibbles (`15 − digit`)
-  3. conceptually add 1 → magnitude
-  4. convert to decimal, then prefix `-`
-- UI shows the inversion table explicitly.
-
-### Endianness
-
-- When showing C2 (dec→hex negative), render byte tables for Big/Little endian.
-- Omit **superfluous** leading `00` rows (value itself is unchanged).
-
----
-
-## Precision & Rounding
-
-- BigNumber avoids scientific notation and preserves high precision.
-- Decimal fractions: **fixed 20 digits** for visual stability.
-- Base-aware rounding:
-  - base-2: next bit `1` rounds the last kept position (carry to integer if needed)
-  - base-8: next digit ≥ 4
-  - base-16: next digit ≥ 8
-
----
-
-## Code Standards
-
-- Strict TypeScript, React 19, Next.js 15.
-- Pure logic separated from UI.
-- Clear names; avoid cryptic abbreviations.
-- Grouping/formatting of digits is a **UI** task (not core logic).
-
----
-
-## Contributing
-
-See [CONTRIBUTING](CONTRIBUTING.md). We follow **Conventional Commits** and welcome:
-
-- Bug reports with minimal repro
-- Feat proposals with clear use-cases
-- Docs and tests
-
-> [!TIP]
-> Good places to contribute: rounding edge cases, C2 gating, large magnitudes, visualization components.
-
----
-
-## Bug Reports & Support
-
-When opening an issue, include:
-
-- Conversion path (from → to), exact input (with/without `-`, with/without fraction)
-- Expected vs. actual (and why)
-- Browser/OS + screenshots/logs if helpful
-- Minimal steps to reproduce
-
-Feature requests: describe use case, scope, and impact.
-
----
-
-## Security
-
-Please **do not** disclose exploitable details in public issues. Follow [SECURITY](SECURITY.md) for private reporting.
-
----
-
-## Source link (AGPL §13)
-
-If you deploy binaryx as a network service, expose a visible **“Source”** link in the UI pointing to this repository (and ideally the current commit).
-
-Minimal example for a footer component:
-
-```tsx
-// apps/web/src/components/SourceLink.tsx
-"use client";
-export default function SourceLink() {
-  const sha = process.env.NEXT_PUBLIC_GIT_SHA ?? "main";
-  return (
-    <a
-      href={`https://github.com/ApocalixDeLuque/binaryx/tree/${sha}`}
-      target="_blank"
-      rel="noreferrer"
-      className="underline hover:no-underline"
-      aria-label="View source code on GitHub"
-    >
-      Source
-    </a>
-  );
-}
-```
-
-> **Note:** Ensure `NEXT_PUBLIC_GIT_SHA` is set in your build environment (e.g., `NEXT_PUBLIC_GIT_SHA=$(git rev-parse --short HEAD) bun run build`) so the link points to the exact deployed commit.
-
----
-
-## Status
-
-**Active** — roadmap includes BCD/Gray/base-N, overflow viz, bit-flip timelines, and digital logic (gates, truth tables, circuits).
-
----
-
-## License
-
-**AGPL-3.0**. See [LICENSE](LICENSE).
+Binaryx is licensed under [GNU AGPL-3.0](LICENSE). The footer's **Código fuente** link points to the [source repository](https://github.com/ApocalixDeLuque/binaryx), or to the revision identified by `VERCEL_GIT_COMMIT_SHA` when available. If you serve a modified version, keep a visible link to its corresponding source for remote users as described in section 13.

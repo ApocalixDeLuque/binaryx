@@ -2,3 +2,7 @@ node_modules
 .turbo
 .alchemy
 .env
+/test-results/
+/playwright-report/
+
+/.design-system/

@@ -1,195 +1,128 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Copy, Download, Share, FileText, Code, Table } from "lucide-react";
+import { useState } from "react";
+import {
+  Binary,
+  ChevronDown,
+  Code,
+  Copy,
+  FileText,
+  Link2,
+  Printer,
+  Share2,
+  Table,
+} from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { operationLink, resultDecimal, type Calculation, type Workspace } from "@/lib/operations";
+import { binarySummary, csvSummary, jsonSummary, textSummary } from "@/lib/operations-export";
 
 interface ExportBarProps {
-  data?: {
-    format: string;
-    operation: string;
-    operandA: any;
-    operandB: any;
-    result?: any;
-  };
+  data: Calculation | null;
+  state: Workspace;
 }
 
-export function ExportBar({ data }: ExportBarProps) {
-  const copyToClipboard = async (text: string) => {
+export function ExportBar({ data, state }: ExportBarProps) {
+  const [fallback, setFallback] = useState("");
+  const link = () => operationLink(window.location.href, state);
+
+  async function copy(text: string, success: string) {
+    setFallback("");
     try {
       await navigator.clipboard.writeText(text);
-      toast.success("Copiado al portapapeles", {
-        description: "Los datos han sido copiados exitosamente.",
+      toast.success(success);
+    } catch {
+      setFallback(text);
+    }
+  }
+
+  async function share() {
+    if (!data) return;
+    setFallback("");
+    if (!navigator.share) return copy(link(), "Enlace copiado");
+    try {
+      await navigator.share({
+        title: "Operaciones binarias",
+        text: textSummary(data, state),
+        url: link(),
       });
-    } catch (err) {
-      toast.error("Error", {
-        description: "No se pudo copiar al portapapeles.",
-      });
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError")) {
+        toast.error("No se pudo compartir. Usa la opción de copiar enlace.");
+      }
     }
-  };
-
-  const generateTextSummary = () => {
-    if (!data) return "No hay datos para exportar";
-
-    const lines = [
-      `binaryx - Resultado`,
-      `====================================`,
-      ``,
-      `Formato: ${data.format}`,
-      `Operación: ${data.operation}`,
-      `Operando A: ${data.operandA?.decimal} (${data.operandA?.bin})`,
-      `Operando B: ${data.operandB?.decimal} (${data.operandB?.bin})`,
-    ];
-
-    if (data.result) {
-      lines.push(
-        `Resultado: ${data.result.resultDecimal} (${data.result.result})`
-      );
-    }
-
-    return lines.join("\n");
-  };
-
-  const handleCopyResults = () => {
-    const text = generateTextSummary();
-    copyToClipboard(text);
-  };
-
-  const handleCopyBinary = () => {
-    if (!data) return;
-
-    const binaryData = [
-      `A: ${data.operandA?.bin}`,
-      `B: ${data.operandB?.bin}`,
-      data.result ? `Resultado: ${data.result.result}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    copyToClipboard(binaryData);
-  };
-
-  const handleCopyJSON = () => {
-    if (!data) return;
-    const payload = {
-      app: "binaryx",
-      format: data.format,
-      operation: data.operation,
-      operandA: data.operandA,
-      operandB: data.operandB,
-      result: data.result,
-      exportedAt: new Date().toISOString(),
-    };
-    copyToClipboard(JSON.stringify(payload, null, 2));
-  };
-
-  const handleCopyTable = () => {
-    if (!data) return;
-    const rows = [
-      ["Campo", "Valor"],
-      ["Formato", data.format],
-      ["Operación", data.operation],
-      ["A (decimal)", String(data.operandA?.decimal ?? "")],
-      ["A (bin)", String(data.operandA?.bin ?? "")],
-      ["B (decimal)", String(data.operandB?.decimal ?? "")],
-      ["B (bin)", String(data.operandB?.bin ?? "")],
-    ];
-    if (data.result) {
-      rows.push(["Resultado (decimal)", String(data.result.resultDecimal)]);
-      rows.push(["Resultado (bin)", String(data.result.result)]);
-    }
-    const csv = rows
-      .map((r) => r.map((c) => `"${c.replaceAll('"', '""')}"`).join(","))
-      .join("\n");
-    copyToClipboard(csv);
-    toast.success("Tabla copiada como CSV");
-  };
-
-  const handleShare = () => {
-    // For now, just copy the summary
-    const text = generateTextSummary();
-    copyToClipboard(text);
-
-    toast.info("Enlace compartible", {
-      description: "Funcionalidad de compartir próximamente disponible.",
-    });
-  };
+  }
 
   return (
-    <Card className="w-full p-0 m-0 border-none shadow-none">
-      <CardContent className="p-0">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopyResults}
-            disabled={!data}
-            className="flex items-center gap-2"
-          >
-            <FileText className="h-4 w-4" />
-            Resumen (texto)
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        aria-label="Copiar resultado decimal"
+        disabled={!data}
+        onClick={() => data && copy(resultDecimal(data), "Resultado copiado")}
+      >
+        <Copy aria-hidden /> Copiar
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" disabled={!data}>
+            Exportar <ChevronDown aria-hidden />
           </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopyBinary}
-            disabled={!data}
-            className="flex items-center gap-2"
+        </DropdownMenuTrigger>
+        {data && (
+          <DropdownMenuContent
+            align="end"
+            collisionPadding={12}
+            className="rounded-lg [&_[role=menuitem]]:min-h-11"
           >
-            <Copy className="h-4 w-4" />
-            Solo binarios
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopyJSON}
-            disabled={!data}
-            className="flex items-center gap-2"
-          >
-            <Code className="h-4 w-4" />
-            JSON
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopyTable}
-            disabled={!data}
-            className="flex items-center gap-2"
-          >
-            <Table className="h-4 w-4" />
-            Tabla (CSV)
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            disabled={!data}
-            className="flex items-center gap-2"
-          >
-            <Share className="h-4 w-4" />
-            Compartir
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            className="flex items-center gap-2 opacity-50"
-          >
-            <Download className="h-4 w-4" />
-            PDF (Próximamente)
-          </Button>
+            <DropdownMenuItem onSelect={() => copy(textSummary(data, state), "Resumen copiado")}>
+              <FileText aria-hidden /> Copiar resumen
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => copy(binarySummary(data), "Binarios copiados")}>
+              <Binary aria-hidden /> Copiar solo binarios
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => copy(jsonSummary(data, state), "JSON copiado")}>
+              <Code aria-hidden /> Copiar JSON
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => copy(csvSummary(data, state), "Tabla copiada como CSV")}
+            >
+              <Table aria-hidden /> Copiar tabla CSV
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => copy(link(), "Enlace copiado")}>
+              <Link2 aria-hidden /> Copiar enlace
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={share}>
+              <Share2 aria-hidden /> Compartir
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => window.setTimeout(() => window.print(), 0)}>
+              <Printer aria-hidden /> Imprimir o guardar PDF
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        )}
+      </DropdownMenu>
+      {fallback && (
+        <div className="w-full space-y-2">
+          <Label htmlFor="manual-copy" role="alert" className="leading-5">
+            No se pudo copiar. Selecciona y copia el texto.
+          </Label>
+          <Textarea
+            id="manual-copy"
+            readOnly
+            value={fallback}
+            onFocus={(e) => e.target.select()}
+            className="max-h-48 font-mono [overflow-wrap:anywhere]"
+          />
         </div>
-
-        <p className="text-xs text-muted-foreground mt-2">
-          Exporta o comparte resultados de binaryx
-        </p>
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

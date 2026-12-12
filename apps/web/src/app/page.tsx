@@ -1,148 +1,112 @@
-"use client";
-
 import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import LetterGlitch from "@/components/LetterGlitch";
-import { Calculator, Code2, GitBranch, Binary, Cpu } from "lucide-react";
+import { HomeRegister } from "@/components/home-register";
+import { StructuredData } from "@/components/structured-data";
+import { utilities } from "@/lib/catalog";
+import { getBaseName } from "@/lib/base-conversions";
+import { conversionGuides } from "@/lib/conversion-guides";
+import { homeMetadata } from "@/lib/seo";
+
+import "./home.css";
+
+export const metadata = homeMetadata;
+
+const bases = ["decimal", "binary", "hexadecimal", "octal"] as const;
+const exercises = [
+  { label: "Suma con acarreo", href: "/operaciones?a=13&b=5", expression: "13 + 5" },
+  { label: "Multiplicación de Booth", href: "/operaciones?a=-7&b=3&op=mul", expression: "−7 × 3" },
+  {
+    label: "Punto fijo",
+    href: "/operaciones?a=1.5&b=2.25&op=mul&format=4.4",
+    expression: "1.5 × 2.25",
+  },
+] as const;
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      {/* Hero with LetterGlitch background */}
-      <section className="relative overflow-hidden">
-        {/* Put background at z-0 so it stays behind content, not behind the page */}
-        <div className="absolute inset-0 z-0 opacity-100 dark:opacity-100">
-          <LetterGlitch
-            glitchColors={["#e5e7eb", "#9ca3af", "#6b7280"]}
-            glitchSpeed={45}
-            centerVignette={true}
-            outerVignette={false}
-            smooth={true}
-            characters="01BINARYX<>[]{}#@$&%"
-          />
-        </div>
-        {/* heavy white overlay */}
-        {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-background/60 via-background/70 to-background" /> */}
+    <main id="main" className="bx-page bx-home" tabIndex={-1}>
+      <HomeRegister />
 
-        <div className="relative z-10 container mx-auto max-w-6xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
-          <div className="flex flex-col items-center text-center gap-4">
-            <Image
-              src="/favicon/binaryx.png"
-              alt="binaryx"
-              width={56}
-              height={56}
-              className="h-14 w-14 invert"
-              priority
-            />
-            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-white">
-              binaryx
-            </h1>
-            <p className="text-sm md:text-base text-white opacity-80 max-w-md">
-              Herramientas abiertas para conversiones entre bases y aritmética
-              binaria. Minimalista, precisa y en evolución constante.
-            </p>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-              <Button asChild className="text-white dark:text-black">
-                <Link href="/operaciones">Ir a Operaciones</Link>
-              </Button>
-              <Button asChild className="text-white dark:text-black">
-                <Link href="/conversiones">Ir a Conversiones</Link>
-              </Button>
-              <Button variant="ghost" asChild className="text-white">
-                <Link
-                  href="https://github.com/ApocalixDeLuque/binaryx"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Ver en GitHub
-                </Link>
-              </Button>
-            </div>
+      <div className="bx-library" id="guias">
+        <nav aria-labelledby="guides-title">
+          <h2 id="guides-title" className="bx-section-title">
+            Guías de conversión
+          </h2>
+          <div className="bx-guide-index">
+            {bases.map((from) => (
+              <div key={from} className="bx-guide-row">
+                <h3>{getBaseName(from)}</h3>
+                <ul>
+                  {conversionGuides
+                    .filter((guide) => guide.from === from)
+                    .map((guide) => (
+                      <li key={guide.slug}>
+                        <Link href={guide.href} prefetch={false} aria-label={guide.label}>
+                          {guide.toName}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
           </div>
+          <Link className="bx-library-more" href="/aprender#tabla">
+            Tabla de conversiones del 0 al 255
+          </Link>
+        </nav>
+        <nav aria-labelledby="exercises-title">
+          <h2 id="exercises-title" className="bx-section-title">
+            Operaciones binarias
+          </h2>
+          <ul className="bx-exercises">
+            {exercises.map(({ label, href, expression }) => (
+              <li key={href}>
+                <Link href={href} prefetch={false}>
+                  <span>{label}</span>
+                  <span className="font-mono">{expression}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link className="bx-library-more" href="/operaciones">
+            Abrir calculadora de operaciones
+          </Link>
+        </nav>
+      </div>
+      <nav aria-labelledby="otros-conversores" className="mt-5 border-t pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="otros-conversores" className="bx-section-title">
+            Más herramientas
+          </h2>
+          <Link
+            href="/herramientas"
+            className="inline-flex min-h-11 items-center text-sm text-signal underline underline-offset-4"
+          >
+            Buscar por tema
+          </Link>
         </div>
-      </section>
-
-      {/* Feature grid */}
-      <section className="container mx-auto max-w-6xl px-6 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FeatureCard
-            title="Conversiones exactas"
-            icon={<Binary className="h-5 w-5" />}
-            text="Decimal, binario, octal y hexadecimal. Fracciones con redondeo y agrupado visual."
-          />
-          <FeatureCard
-            title="Con signo (C2) inteligente"
-            icon={<Cpu className="h-5 w-5" />}
-            text="Complemento a dos solo cuando aplica. Endianness y ancho mínimo automático."
-          />
-          <FeatureCard
-            title="Código abierto"
-            icon={<GitBranch className="h-5 w-5" />}
-            text="Pensado para crecer: lógica digital, más operaciones y visualizaciones."
-          />
-        </div>
-      </section>
-
-      {/* Details */}
-      <section className="container mx-auto max-w-6xl px-6 pb-20 md:pb-28">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <InfoCard
-            title="Flujos claros"
-            text="Desgloses paso a paso para entender cada conversión. Tablas para parte entera y fraccionaria, recap y unión."
-            icon={<Calculator className="h-5 w-5" />}
-          />
-          <InfoCard
-            title="Detalles que importan"
-            text="Respetamos signos explícitos, evitamos C2 para positivos y fracciones, y cuidamos el ancho mínimo necesario."
-            icon={<Code2 className="h-5 w-5" />}
-          />
-        </div>
-      </section>
+        <ul className="grid gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {utilities.map(({ href, title }) => (
+            <li key={href} className="border-b">
+              <Link
+                href={href}
+                prefetch={false}
+                className="flex min-h-11 items-center justify-between gap-2 font-medium hover:text-signal hover:underline underline-offset-4"
+              >
+                {title}
+                <span aria-hidden className="text-signal">
+                  ↗
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <StructuredData
+        type="WebApplication"
+        href="/"
+        name="Calculadora binaria"
+        description={homeMetadata.description ?? ""}
+      />
     </main>
-  );
-}
-
-function FeatureCard({
-  title,
-  text,
-  icon,
-}: {
-  title: string;
-  text: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="border rounded p-5">
-      <div className="flex items-center gap-2 text-sm mb-2">
-        <div className="h-8 w-8 rounded-full bg-muted/60 flex items-center justify-center">
-          {icon}
-        </div>
-        <h3 className="font-medium">{title}</h3>
-      </div>
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
-  );
-}
-
-function InfoCard({
-  title,
-  text,
-  icon,
-}: {
-  title: string;
-  text: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded border p-5 flex items-start gap-3">
-      <div className="h-9 w-9 rounded-full bg-muted/60 flex items-center justify-center">
-        {icon}
-      </div>
-      <div>
-        <h4 className="font-medium mb-1">{title}</h4>
-        <p className="text-sm text-muted-foreground">{text}</p>
-      </div>
-    </div>
   );
 }

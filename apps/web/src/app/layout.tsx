@@ -1,66 +1,44 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "../index.css";
-import Providers from "@/components/providers";
-import Header from "@/components/header";
+import localFont from "next/font/local";
 import Footer from "@/components/footer";
+import Header from "@/components/header";
+import Providers from "@/components/providers";
+import { siteMetadata } from "@/lib/seo";
+import "../index.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const hankenGrotesk = localFont({
+  src: "./fonts/hanken-grotesk-latin.woff2",
+  weight: "100 900",
+  variable: "--font-hanken-grotesk",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
-const defaultTitle = "binaryx";
-const defaultDescription = "binaryx";
-const socialImagePath = "/binaryx_bg.png";
-const deploymentHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-const localMetadataUrl = "http://localhost:3001";
-const deploymentUrl = deploymentHost
-  ? deploymentHost.includes("://")
-    ? deploymentHost
-    : `https://${deploymentHost}`
-  : localMetadataUrl;
-const metadataBase = new URL(URL.canParse(deploymentUrl) ? deploymentUrl : localMetadataUrl);
+export const metadata = siteMetadata;
 
-export const metadata: Metadata = {
-  metadataBase,
-  title: defaultTitle,
-  description: defaultDescription,
-  openGraph: {
-    title: defaultTitle,
-    description: defaultDescription,
-    images: [
-      {
-        url: socialImagePath,
-        alt: defaultTitle,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: defaultTitle,
-    description: defaultDescription,
-    images: [socialImagePath],
-  },
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html
+      lang="es"
+      className={`${hankenGrotesk.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
         <Providers>
-          <div className="grid min-h-svh grid-rows-[auto_1fr_auto]">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+          >
+            Saltar al contenido
+          </a>
+          <div className="grid min-h-svh grid-cols-1 grid-rows-[auto_1fr_auto]">
             <Header />
-            <div className="overflow-y-auto">{children}</div>
+            {children}
             <Footer />
           </div>
         </Providers>

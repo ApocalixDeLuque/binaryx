@@ -1,6 +1,6 @@
 interface StepHeaderProps {
-  stepNumber: number;
-  title: string;
+  stepNumber: number
+  title: string
 }
 
 /**
@@ -13,5 +13,5 @@ export function StepHeader({ stepNumber, title }: StepHeaderProps) {
         {stepNumber}. {title}
       </h3>
     </div>
-  );
+  )
 }

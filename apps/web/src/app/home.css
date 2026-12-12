@@ -1,0 +1,400 @@
+.bx-home {
+  container-type: inline-size;
+  --key-gap: 0.5rem;
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  padding-bottom: 2rem;
+}
+.bx-byte-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.bx-byte-heading h1 {
+  font-size: clamp(2rem, 3.5vw, 2.625rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.bx-byte-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.bx-byte-actions button:last-child {
+  margin-left: 0.75rem;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  border-radius: 99px;
+}
+.bx-byte-actions button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.7;
+}
+.bx-byte-actions button:last-child svg {
+  width: 1rem;
+  height: 1rem;
+}
+.bx-keys {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--key-gap);
+}
+.bx-byte .bx-key {
+  padding: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
+  height: clamp(5rem, 11cqw, 7rem);
+  border-radius: 0.625rem;
+  background: var(--secondary);
+  color: var(--foreground);
+  justify-items: center;
+  justify-content: stretch;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(0.75rem, 1.1vw, 0.875rem);
+  font-weight: 500;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.bx-byte .bx-key[data-state="on"] {
+  background: var(--bit-on);
+  color: var(--bit-foreground);
+}
+.bx-byte .bx-key:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+.bx-byte .bx-key span {
+  padding-bottom: 0.5rem;
+  line-height: 1.25;
+}
+.bx-key .bx-digit {
+  width: min(46%, 3rem);
+  height: auto;
+  display: block;
+  margin-top: 0.5rem;
+}
+.bx-signal {
+  display: block;
+  width: 100%;
+  color: var(--signal);
+  margin-block: 1rem 0.75rem;
+  height: 1rem;
+}
+.bx-help-link {
+  color: var(--signal);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bx-explain {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.bx-explain .font-mono {
+  font-weight: 500;
+}
+.bx-bases {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.bx-bases label {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: text;
+}
+.bx-base-value {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--input);
+}
+.bx-base-value:focus-within {
+  border-color: var(--signal);
+}
+.bx-base-value:has([aria-invalid="true"]) {
+  border-color: var(--destructive);
+}
+.bx-base-value input {
+  background: none;
+  border: 0;
+  font:
+    500 clamp(1.5rem, 2.25vw, 1.875rem) / 1.2 var(--font-geist-mono),
+    monospace;
+  letter-spacing: -0.075em;
+  padding: 0.25rem 0 0.5rem;
+  height: auto;
+  border-radius: 0;
+}
+.bx-base-value button {
+  color: var(--muted-foreground);
+  margin-right: -0.5rem;
+}
+.bx-base-value button:hover {
+  color: var(--foreground);
+}
+.bx-show-work {
+  gap: 1rem;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 99px;
+  font-size: 0.875rem;
+}
+.bx-show-work svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.bx-library {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  font-size: 0.875rem;
+  gap: 3rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+.bx-library h2 {
+  margin-bottom: 0.75rem;
+  font-weight: 550;
+  letter-spacing: -0.045em;
+}
+.bx-library a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  transition: color 150ms ease-out;
+}
+.bx-library a:hover,
+.bx-library a:focus-visible {
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.bx-guide-row,
+.bx-exercises li {
+  border-bottom: 1px solid var(--border);
+}
+.bx-guide-row {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bx-guide-row h3 {
+  font-weight: 500;
+}
+.bx-guide-row ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.bx-guide-row a {
+  color: var(--muted-foreground);
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+.bx-guide-row a::before {
+  content: "→";
+  color: var(--signal);
+}
+.bx-exercises a {
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-weight: 500;
+}
+.bx-exercises .font-mono {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.bx-library-more {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  font-size: 0.875rem;
+}
+@media (hover: hover) {
+  .bx-byte .bx-key:hover {
+    background: var(--accent);
+  }
+  .bx-byte .bx-key[data-state="on"]:hover {
+    background: var(--bit-hover);
+  }
+}
+@container (width < 60rem) {
+  .bx-library {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+@container (width < 45rem) {
+  .bx-byte {
+    --key-gap: 0.25rem;
+  }
+  .bx-byte .bx-key {
+    border-radius: 0.5rem;
+    height: clamp(4.25rem, 16cqw, 5rem);
+  }
+
+  .bx-byte-heading {
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+  }
+  .bx-byte-heading h1 {
+    font-size: clamp(1.75rem, 8vw, 2rem);
+  }
+  .bx-byte-actions {
+    width: calc(100% + 0.5rem);
+    margin-left: -0.5rem;
+  }
+  .bx-byte-actions button:last-child {
+    font-size: 0.875rem;
+    margin-left: auto;
+  }
+  .bx-key .bx-digit {
+    width: min(60%, 2rem);
+    margin-top: 0.25rem;
+  }
+  .bx-signal {
+    height: 0.875rem;
+    margin-block: 0.75rem;
+  }
+  .bx-bases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .bx-bases label {
+    font-size: 0.875rem;
+  }
+  .bx-base-value input {
+    font-size: 1.375rem;
+  }
+  .bx-base-value button {
+    width: 2.25rem;
+    margin-right: -0.5rem;
+  }
+  .bx-base-value button svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .bx-show-work {
+    grid-column: 1 / -1;
+    height: 3rem;
+  }
+  .bx-library {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+  }
+  .bx-library h2 {
+    margin-bottom: 1rem;
+  }
+}
+@container (width < 34rem) {
+  .bx-guide-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 0.75rem;
+  }
+  .bx-guide-row ul {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .bx-guide-row a {
+    min-height: 2.75rem;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .bx-exercises a {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem;
+  }
+  .bx-exercises .font-mono {
+    font-size: 0.8125rem;
+  }
+}
+@container (width < 21rem) {
+  .bx-bases {
+    column-gap: 0.75rem;
+  }
+  .bx-bases label {
+    font-size: 0.8125rem;
+  }
+  .bx-base-value input {
+    font-size: 1.375rem;
+  }
+  .bx-guide-row a {
+    font-size: 0.8125rem;
+  }
+}
+
+.bx-byte[aria-busy="true"] button:disabled {
+  opacity: 1;
+}
+
+/* Keep controls usable when a reader enlarges text independently of the viewport. */
+@container (width < 18rem) {
+  .bx-help-link {
+    white-space: normal;
+  }
+  .bx-byte-heading h1 {
+    font-size: min(2rem, 21cqw);
+  }
+  .bx-byte-actions,
+  .bx-guide-row ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .bx-guide-row ul {
+    column-gap: 0.75rem;
+  }
+  .bx-bases {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .bx-bases label,
+  .bx-guide-row a {
+    font-size: 0.875rem;
+  }
+  .bx-library {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .bx-show-work {
+    white-space: normal;
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+}
+@container (width < 14rem) {
+  .bx-keys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+  }
+  .bx-signal {
+    display: none;
+  }
+  .bx-byte-actions button:last-child {
+    padding-inline: 0.5rem;
+    gap: 0.5rem;
+  }
+}

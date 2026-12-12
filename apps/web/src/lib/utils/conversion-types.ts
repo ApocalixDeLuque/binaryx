@@ -23,7 +23,13 @@ export interface ConversionResult {
   intermediateSteps?: ConversionStep[];
   hasFractionalPart?: boolean;
   integerSteps?: Array<{ quotient: number | BigNumberType; remainder: number }>;
-  fractionalSteps?: Array<{ value: number; bit: number }>;
+  fractionalSteps?: Array<{ value: number; bit: number; exactValue?: string }>;
+  stepsTruncated?: boolean;
+  rounding?: { precision: number; nextDigit: number; roundedUp: boolean };
+  unsignedResult?: string;
+  canUseTwosComplement?: boolean;
+  signedSteps?: ConversionStep[];
+  endianness?: { bigEndian: string[]; littleEndian: string[] };
   isNegative?: boolean;
   magnitude?: string;
   signedResult?: string;

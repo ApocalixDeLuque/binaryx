@@ -1,0 +1,248 @@
+.bx-study {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.bx-study :where([id]) {
+  scroll-margin-top: 1.5rem;
+}
+.bx-study-link {
+  color: var(--signal);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.bx-study-link:hover {
+  text-decoration-thickness: 2px;
+}
+.bx-study-start {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 4rem);
+  margin-top: 2rem;
+}
+.bx-study > section {
+  border-top: 1px solid var(--border);
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+}
+.bx-lessons ol {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.bx-lessons li {
+  border-bottom: 1px solid var(--border);
+}
+.bx-lessons li a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding-block: 0.375rem;
+}
+.bx-lessons li a > svg {
+  color: var(--muted-foreground);
+}
+.bx-lessons li a:is(:hover, :focus-visible, [aria-current="page"]),
+.bx-lessons li a:hover > svg {
+  color: var(--signal);
+}
+.bx-bit-lab,
+.bx-practice {
+  background: var(--muted);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+}
+.bx-bit-lab .bx-lab-key {
+  display: flex;
+  flex-direction: column;
+  height: 4.75rem;
+  gap: 0.25rem;
+  padding: 0;
+  min-width: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.bx-bit-lab .bx-lab-key[data-state="on"] {
+  color: var(--bit-foreground);
+  background: var(--bit-on);
+  border-color: var(--bit-on);
+}
+.bx-bit-lab .bx-lab-key:hover {
+  border-color: var(--signal);
+}
+.bx-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 41rem);
+  justify-content: space-between;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+.bx-reading aside {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+}
+.bx-reading aside .bx-lessons {
+  margin-top: 1.25rem;
+}
+.bx-reading aside .bx-lessons ol {
+  margin-top: 0.75rem;
+}
+.bx-reading aside .bx-lessons li a {
+  font-size: 0.875rem;
+  grid-template-columns: 1.25rem 1fr auto;
+}
+.bx-reading article {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.bx-chapter {
+  margin-top: 2rem;
+}
+.bx-chapter p {
+  margin-top: 0.625rem;
+}
+.bx-chapter ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-top: 1rem;
+}
+.bx-chapter li {
+  margin-block: 0.5rem;
+  padding-left: 0.25rem;
+}
+.bx-chapter li::marker {
+  color: var(--signal);
+  font-weight: 600;
+}
+.bx-chapter table {
+  width: 100%;
+  overflow-wrap: normal;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.bx-chapter caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.bx-chapter thead {
+  background: var(--muted);
+}
+.bx-chapter th,
+.bx-chapter td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.bx-chapter th {
+  font-weight: 500;
+}
+.bx-chapter tbody th {
+  color: var(--signal);
+}
+.bx-practice {
+  margin-top: 1.25rem;
+}
+.bx-practice button[aria-pressed="true"] {
+  color: var(--destructive);
+  border-color: currentColor;
+}
+.bx-practice button[aria-pressed="true"][aria-disabled="true"] {
+  color: var(--success);
+}
+.bx-practice :is(h3:focus, button:focus-visible) {
+  outline-offset: 4px;
+}
+.bx-next-topic {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+.bx-next-topic a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  min-width: 0;
+}
+.bx-next-topic svg {
+  flex: none;
+}
+.bx-next-topic a:last-child {
+  color: var(--signal);
+  font-weight: 500;
+}
+.bx-next-topic a:hover,
+.bx-lessons li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-height: 44rem) {
+  .bx-reading aside {
+    position: static;
+  }
+}
+@media (width < 54rem) {
+  .bx-reading {
+    display: block;
+    max-width: 44rem;
+  }
+  .bx-reading aside {
+    position: static;
+  }
+  .bx-reading aside .bx-lessons {
+    display: none;
+  }
+  .bx-reading article {
+    margin-top: 0.5rem;
+  }
+}
+@container (width < 48rem) {
+  .bx-study-start {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+  .bx-bit-lab,
+  .bx-practice {
+    padding: 1rem;
+  }
+  .bx-chapter :is(th, td) {
+    padding: 0.5rem 0.375rem;
+  }
+}
+@container (width < 28rem) {
+  .bx-study-start .bx-bit-lab {
+    grid-row: 1;
+  }
+  .bx-chapter :is(th, td) {
+    padding: 0.5rem 0.25rem;
+  }
+  .bx-lessons li a {
+    grid-template-columns: 1.25rem 1fr auto;
+  }
+}
+@container (width < 20rem) {
+  .bx-study :is(button, [data-slot="button"]) {
+    height: auto;
+    min-height: 2.75rem;
+    white-space: normal;
+    max-width: 100%;
+  }
+  .bx-study :is(.bx-bit-lab, .bx-practice) {
+    padding: 0.75rem;
+  }
+}

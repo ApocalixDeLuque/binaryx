@@ -1,161 +1,55 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import type { FormatConfig } from "@/lib/types";
-import type { OperationType } from "@/lib/types";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { decimalExample, initialWorkspace, type Workspace } from "@/lib/operations";
 
-interface Example {
-  name: string;
-  description: string;
-  format: FormatConfig;
-  operation: OperationType;
-  operandA: number;
-  operandB: number;
-  expectedResult?: number;
-  tags: string[];
-}
+const examples = [
+  ["Suma", initialWorkspace],
+  ["Suma con negativos", decimalExample(12, -19, "+", "8.0")],
+  ["Desbordamiento", decimalExample(45, 88, "+", "8.0")],
+  ["Algoritmo de Booth", decimalExample(-18, 54, "×", "8.0")],
+  ["Complemento a dos", decimalExample(-19.36, 0, "+", "8.8")],
+  ["Suma con fracciones", decimalExample(14.017, 21.041, "+", "8.8")],
+  ["Producto en punto fijo", decimalExample(-0.537, 25.147, "×", "8.8")],
+  ["16 bits para enteros", decimalExample(1234.567, 0, "+", "16.8")],
+  ["16 bits para fracciones", decimalExample(3.14159, 2.71828, "+", "16.16")],
+] as const;
 
-interface ExamplesListProps {
-  onLoadExample: (example: Example) => void;
-}
-
-const examples: Example[] = [
-  // 8.0 Examples
-  {
-    name: "Suma básica 8.0",
-    description: "45 + 88 (con overflow)",
-    format: { totalBits: 8, integerBits: 8, fractionalBits: 0, name: "8.0" },
-    operation: "+",
-    operandA: 45,
-    operandB: 88,
-    expectedResult: 133,
-    tags: ["suma", "overflow", "V=1"],
-  },
-  {
-    name: "Números negativos automáticos",
-    description: "-19.36 (Two's complement automático)",
-    format: { totalBits: 16, integerBits: 8, fractionalBits: 8, name: "8.8" },
-    operation: "+",
-    operandA: -19.36,
-    operandB: 0,
-    expectedResult: -19.36,
-    tags: ["negativo", "two's complement", "automático"],
-  },
-  {
-    name: "Multiplicación Booth",
-    description: "-18 × 54",
-    format: { totalBits: 8, integerBits: 8, fractionalBits: 0, name: "8.0" },
-    operation: "×",
-    operandA: -18,
-    operandB: 54,
-    expectedResult: -972,
-    tags: ["booth", "negativo"],
-  },
-
-  // 8.8 Examples
-  {
-    name: "Suma con fracciones",
-    description: "14.017 + 21.041",
-    format: { totalBits: 16, integerBits: 8, fractionalBits: 8, name: "8.8" },
-    operation: "+",
-    operandA: 14.017,
-    operandB: 21.041,
-    expectedResult: 35.058,
-    tags: ["8.8", "suma", "punto-fijo"],
-  },
-  {
-    name: "Multiplicación 8.8",
-    description: "-0.537 × 25.147",
-    format: { totalBits: 16, integerBits: 8, fractionalBits: 8, name: "8.8" },
-    operation: "×",
-    operandA: -0.537,
-    operandB: 25.147,
-    expectedResult: -13.504,
-    tags: ["8.8", "multiplicación", "escalado"],
-  },
-  {
-    name: "Número grande personalizado",
-    description: "1234.567 (requiere formato 16.8)",
-    format: { totalBits: 24, integerBits: 16, fractionalBits: 8, name: "16.8" },
-    operation: "+",
-    operandA: 1234.567,
-    operandB: 0,
-    expectedResult: 1234.567,
-    tags: ["grande", "personalizado", "16.8"],
-  },
-  {
-    name: "Precisión alta 16.16",
-    description: "3.14159 + 2.71828",
-    format: {
-      totalBits: 32,
-      integerBits: 16,
-      fractionalBits: 16,
-      name: "16.16",
-    },
-    operation: "+",
-    operandA: 3.14159,
-    operandB: 2.71828,
-    expectedResult: 5.85987,
-    tags: ["precisión", "16.16", "alta-resolución"],
-  },
-];
-
-export function ExamplesList({ onLoadExample }: ExamplesListProps) {
-  const groupedExamples = examples.reduce((acc, example) => {
-    const formatKey = example.format.name;
-    if (!acc[formatKey]) {
-      acc[formatKey] = [];
-    }
-    acc[formatKey].push(example);
-    return acc;
-  }, {} as Record<string, Example[]>);
-
+export function ExamplesList({ onLoadExample }: { onLoadExample: (state: Workspace) => void }) {
   return (
-    <Card className="w-full p-0 m-0 border-none shadow-none">
-      <CardContent className="space-y-4 p-0">
-        {Object.entries(groupedExamples).map(([format, formatExamples]) => (
-          <div key={format} className="space-y-2">
-            <h4 className="font-medium text-sm">Formato {format}</h4>
-            <div className="grid gap-2">
-              {formatExamples.map((example, index) => (
-                <div
-                  key={index}
-                  className="p-3 border rounded hover:bg-muted/30"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1">
-                      <h5 className="font-medium text-sm">{example.name}</h5>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        {example.description}
-                      </p>
-                      <div className="flex flex-wrap gap-1">
-                        {example.tags.map((tag) => (
-                          <Badge
-                            key={tag}
-                            variant="outline"
-                            className="text-xs"
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={() => onLoadExample(example)}
-                      className="shrink-0"
-                    >
-                      Cargar
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" className="has-[>svg]:px-2 sm:has-[>svg]:px-3">
+          Ejemplos <ChevronDown aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        collisionPadding={12}
+        className="w-72 max-w-[calc(100vw-1.5rem)]"
+      >
+        {examples.map(([name, example]) => (
+          <DropdownMenuItem
+            key={name}
+            onSelect={() => onLoadExample(example)}
+            className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 rounded-lg px-3 py-2"
+          >
+            <span className="font-medium">{name}</span>
+            <span className="row-span-2 font-mono text-muted-foreground">
+              {example.format.name}
+            </span>
+            <span className="font-mono text-sm text-muted-foreground">
+              {example.a.text} {example.operation}{" "}
+              {example.b.text.startsWith("-") ? `(${example.b.text})` : example.b.text}
+            </span>
+          </DropdownMenuItem>
         ))}
-      </CardContent>
-    </Card>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

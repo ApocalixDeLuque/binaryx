@@ -1,0 +1,12 @@
+@media print {
+  body:has(#operations-print) {
+    color-scheme: light;
+    color: black;
+    background: white;
+  }
+
+  body:has(#operations-print)
+    :is(header, footer, [data-sonner-toaster], [data-slot="dropdown-menu-content"]) {
+    display: none;
+  }
+}

@@ -1,80 +1,88 @@
-"use client";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { OperationType } from "@/lib/types";
-import type { FormatConfig } from "@/lib/types";
+import { ExamplesList } from "@/components/examples-list";
+import { FormatConfigComponent } from "@/components/format-config";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { clearOperands, roundingModes, type Workspace } from "@/lib/operations";
+import type { RoundingMode } from "@/lib/types";
 
 interface OperationBarProps {
-  operation: OperationType;
-  format: FormatConfig;
-  onOperationChange: (operation: OperationType) => void;
+  state: Workspace;
+  onChange: (next: Workspace) => void;
 }
 
-export function OperationBar({
-  operation,
-  format,
-  onOperationChange,
-}: OperationBarProps) {
-  const operations: {
-    value: OperationType;
-    label: string;
-    description: string;
-  }[] = [
-    {
-      value: "+",
-      label: "Suma",
-      description: "A + B (automático para negativos)",
-    },
-    {
-      value: "×",
-      label: "Multiplicación",
-      description:
-        format.fractionalBits === 0
-          ? "Booth (radix-2)"
-          : "Punto fijo Q" + format.name,
-    },
-  ];
-
+export function OperationBar({ state, onChange }: OperationBarProps) {
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle className="text-lg">Operación</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-2">
-          {operations.map((op) => (
+    <div className="border-b px-4 py-2 sm:px-5 sm:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Operación"
+          className="flex flex-1 rounded-lg bg-muted p-1 md:flex-none"
+        >
+          {(["+", "×"] as const).map((operation) => (
             <Button
-              key={op.value}
-              variant={operation === op.value ? "default" : "outline"}
-              onClick={() => onOperationChange(op.value)}
-              className="h-auto p-4 flex flex-col items-center gap-1"
+              type="button"
+              key={operation}
+              variant={state.operation === operation ? "default" : "ghost"}
+              aria-pressed={state.operation === operation}
+              onClick={() => onChange({ ...state, operation })}
+              className="h-10 flex-1 gap-1.5 rounded-md px-2 sm:px-4"
             >
-              <span className="text-2xl font-bold">{op.value}</span>
-              <span className="text-sm font-medium">{op.label}</span>
-              <span className="text-xs text-muted-foreground">
-                {op.description}
+              <span aria-hidden className="text-lg">
+                {operation}
               </span>
+              {operation === "+" ? "Suma" : "Multiplicación"}
             </Button>
           ))}
         </div>
-
-        <div className="mt-4 p-3 bg-muted rounded-lg">
-          <h4 className="font-medium mb-2">Método utilizado:</h4>
-          <p className="text-sm text-muted-foreground">
-            {operation === "+" &&
-              "Suma bit a bit con carry. Los números negativos se convierten automáticamente con Two's complement."}
-            {operation === "×" &&
-              format.fractionalBits === 0 &&
-              "Algoritmo de Booth (radix-2) para enteros"}
-            {operation === "×" &&
-              format.fractionalBits > 0 &&
-              `Multiplicación punto fijo Q${
-                format.name
-              } con escalado ×${Math.pow(2, format.fractionalBits)}`}
-          </p>
+        <div className="order-last flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 md:ml-auto md:w-auto">
+          <FormatConfigComponent
+            format={state.format}
+            onFormatChange={(format) => onChange(clearOperands(state, format))}
+          />
+          <ExamplesList onLoadExample={onChange} />
         </div>
-      </CardContent>
-    </Card>
+        <Button
+          variant="ghost"
+          type="button"
+          size="icon"
+          className="md:order-last"
+          title="Limpiar operandos"
+          aria-label="Limpiar operandos"
+          disabled={!state.a.text && !state.b.text}
+          onClick={() => onChange(clearOperands(state))}
+        >
+          <Eraser aria-hidden />
+        </Button>
+      </div>
+      {state.operation === "×" && state.format.fractionalBits > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Label htmlFor="product-rounding">Redondeo del producto</Label>
+          <Select
+            value={state.roundingMode}
+            onValueChange={(value) => onChange({ ...state, roundingMode: value as RoundingMode })}
+          >
+            <SelectTrigger id="product-rounding" className="w-full sm:w-60">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent collisionPadding={12}>
+              {Object.entries(roundingModes).map(([mode, label]) => (
+                <SelectItem className="min-h-11" key={mode} value={mode}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+    </div>
   );
 }

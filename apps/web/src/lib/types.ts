@@ -5,6 +5,8 @@ export interface FormatConfig {
   name: string; // e.g., "8.8", "16.0", "12.4"
 }
 
+export type BinaryEncoding = "signed" | "a1" | "a2";
+
 export type OperationType = "+" | "×";
 
 export type RoundingMode = "nearest" | "trunc" | "floor" | "half-away";
@@ -39,7 +41,7 @@ export interface Operation {
 
 export interface Step {
   type: string;
-  data: any;
+  data: unknown;
 }
 
 export interface Flags {
@@ -62,10 +64,25 @@ export interface BoothStep {
   Qm1_new: number;
 }
 
-export interface FixedPointMulStep {
+export interface BoothResult<Product extends number | string = number | string> {
+  result: Product;
+  bin: string;
+  steps: BoothStep[];
+}
+
+export interface FixedPointMulStep<Product extends number | string = number> {
   Af: number;
   Bf: number;
-  product32: number;
+  product32: Product;
   shifted: number;
   saturated: boolean;
+}
+
+export interface FixedPointResult<Product extends number | string = number | string>
+  extends FixedPointMulStep<Product> {
+  productExact: string;
+  productBin: string;
+  roundedExact: string;
+  bin: string;
+  resultDecimal: number;
 }
