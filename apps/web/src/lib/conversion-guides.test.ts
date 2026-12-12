@@ -5,7 +5,7 @@ import {
   unstable_getResponseFromNextConfig,
 } from "next/experimental/testing/server";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GuidePage, {
   dynamicParams,
   generateMetadata,
@@ -70,6 +70,19 @@ function readStructuredData(html: Document) {
 }
 
 describe("Spanish conversion guides", () => {
+  beforeEach(() => {
+    vi.stubEnv("VERCEL", undefined);
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lets the Vercel static router return a real 404 for missing guides and lessons", async () => {
+    vi.stubEnv("VERCEL", "1");
+    for (const path of ["/conversiones/decimal-a-decimal", "/aprender/no-existe"]) {
+      const response = await unstable_getResponseFromNextConfig({ url: siteUrl(path), nextConfig });
+      expect(getRewrittenUrl(response), path).toBeNull();
+    }
+  });
+
   it("prerenders every direction once and links to all guides without the panel", () => {
     expect(dynamicParams).toBe(false);
     expect(
