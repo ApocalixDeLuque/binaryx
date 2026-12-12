@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   // A mixed-case request can overwrite a static guide on case-insensitive filesystems.
   experimental: { caseSensitiveRoutes: true },
   rewrites() {
+    // Vercel serves a rewrite to /404 with HTTP 200. Its static route manifest
+    // already rejects missing lessons and guides via dynamicParams = false.
+    if (process.env.VERCEL === "1") return [];
+
     const bases = (["binary", "decimal", "octal", "hexadecimal"] as const).map((base) =>
       getBaseName(base).toLowerCase(),
     );
@@ -21,7 +25,7 @@ const nextConfig: NextConfig = {
         return `(?:${char}|%${byte})`;
       });
 
-    // Serve the static 404 before Next 16.3.1 throws NoFallbackError for an unknown pair.
+    // Locally, intercept unknown slugs before next start throws NoFallbackError.
     return [
       {
         source: `/conversiones/:pair((?!(?:${accepted(guides)})/?$)[^/]+)`,

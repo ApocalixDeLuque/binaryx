@@ -269,8 +269,10 @@ test("the theme survives navigation and can follow the system", async ({ page })
   await page.getByLabel("Tema oscuro", { exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await page.locator('header a[href="/operaciones"]').click();
-  await expect(page.locator("main h1")).toBeVisible();
+  await expect(page).toHaveURL(/\/operaciones$/);
+  await expect(page.locator("main h1")).toHaveText("Operaciones binarias");
   await page.reload();
+  await expect(page.locator("main h1")).toHaveText("Operaciones binarias");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await page.getByLabel("Tema claro", { exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/\blight\b/);

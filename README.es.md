@@ -58,6 +58,8 @@ bunx playwright install chromium firefox webkit
 bun run test:e2e
 ```
 
+Para probar el sitio público, ejecuta `BINARYX_LIVE=1 bun run test:e2e`. El comando usa `https://binaryx-web.vercel.app` sin iniciar un servidor local. Las pruebas usan datos de ejemplo e interceptan las acciones de copiar y compartir.
+
 ### Direcciones del sitio
 
 Para usar tu dominio, configura `NEXT_PUBLIC_SITE_URL=https://binaryx.example.org` en `apps/web/.env.local` antes de compilar y sustituye el dominio de ejemplo por el tuyo. [La función que valida la URL](apps/web/src/lib/seo.ts) usa solo el origen HTTPS para los enlaces canónicos, los metadatos de redes sociales y el mapa del sitio. Rechaza, entre otros, localhost, las direcciones IP y los dominios de prueba `*.vercel.app`. Si falta el valor o se rechaza, se usa `https://binaryx-web.vercel.app`. Los enlaces que copias para compartir un cálculo usan el origen actual del navegador.
